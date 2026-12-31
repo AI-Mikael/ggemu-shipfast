@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
 
 import {
   GameCardPreviewVideo,
@@ -191,6 +191,35 @@ export function SearchForm({
   )
 }
 
+// Keep the API category key unchanged for filtering.
+const categoryLabels = new Map<string, { 'zh-CN': string; ja: string }>([
+  ['Action', { 'zh-CN': '动作', ja: 'アクション' }],
+  ['Adventure', { 'zh-CN': '冒险', ja: 'アドベンチャー' }],
+  ['Beat ’em up', { 'zh-CN': '清版动作', ja: 'ベルトスクロールアクション' }],
+  ['Board', { 'zh-CN': '桌游', ja: 'ボードゲーム' }],
+  ['Card', { 'zh-CN': '卡牌', ja: 'カードゲーム' }],
+  ['Casino', { 'zh-CN': '赌场游戏', ja: 'カジノ' }],
+  ['Casual', { 'zh-CN': '休闲', ja: 'カジュアル' }],
+  ['Fighting', { 'zh-CN': '格斗', ja: '格闘' }],
+  ['Kids', { 'zh-CN': '儿童', ja: 'キッズ' }],
+  ['Music', { 'zh-CN': '音乐', ja: '音楽' }],
+  ['Platformer', { 'zh-CN': '平台跳跃', ja: 'ジャンプアクション' }],
+  ['Puzzle', { 'zh-CN': '益智解谜', ja: 'パズル' }],
+  ['Racing', { 'zh-CN': '竞速', ja: 'レース' }],
+  ['Roleplaying', { 'zh-CN': '角色扮演', ja: 'ロールプレイング' }],
+  ['Shooter', { 'zh-CN': '射击', ja: 'シューティング' }],
+  ['Simulation', { 'zh-CN': '模拟', ja: 'シミュレーション' }],
+  ['Sports', { 'zh-CN': '体育', ja: 'スポーツ' }],
+  ['Strategy', { 'zh-CN': '策略', ja: 'ストラテジー' }],
+  ['Trivia', { 'zh-CN': '知识问答', ja: 'クイズ' }],
+  ['Word', { 'zh-CN': '文字游戏', ja: '言葉遊び' }],
+])
+
+function categoryLabel(name: string, locale: string) {
+  if (locale !== 'zh-CN' && locale !== 'ja') return name
+  return categoryLabels.get(name.replace(/'/g, '’'))?.[locale] ?? name
+}
+
 export function FilterSelects({
   filterOptions,
   filters,
@@ -199,6 +228,7 @@ export function FilterSelects({
   onReset,
   t,
 }: Omit<SearchFormProps, 'mode' | 'onQueryChange' | 'onSearch' | 'pagination'>) {
+  const locale = useRouterState({ select: (state) => state.location.pathname.split('/')[1] ?? 'en' })
   return (
     <>
       <select
@@ -222,7 +252,7 @@ export function FilterSelects({
         <option value="">{t.allCategories}</option>
         {filterOptions.categories.map((category) => (
           <option key={category.name} value={category.name}>
-            {category.name}
+            {categoryLabel(category.name, locale)}
           </option>
         ))}
       </select>
