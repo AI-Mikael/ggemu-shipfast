@@ -125,12 +125,31 @@ function SiteAnalytics({ pathname }: { pathname: string }) {
     if (isGamePlayPath(pathname) || !['1upcat.com','www.1upcat.com'].includes(location.hostname)) return
     const node = document.createElement('div')
     node.id = 'oneup-cookie-panel'
-    const header = document.querySelector('main header')
-    if (header) header.after(node)
-    else document.body.prepend(node)
-    setSlot(node)
-    setFooter(document.querySelector('footer') || document.body)
-    return () => { node.remove(); setSlot(null); setFooter(null) }
+    // The routed layout can replace the server-rendered main after the shell mounts.
+    let target: HTMLElement | null = null
+    function attach() {
+      const header = document.querySelector('main header')
+      const next = document.querySelector('footer')
+      if (!header || !next) return
+      if (node.previousElementSibling !== header) header.after(node)
+      if (next !== target) {
+        target = next
+        setSlot(node)
+        setFooter(next)
+      }
+    }
+    const watcher = new MutationObserver(() => {
+      if (!node.isConnected || !target?.isConnected) attach()
+    })
+    watcher.observe(document.body,{childList:true,subtree:true})
+    const frame = requestAnimationFrame(attach)
+    return () => {
+      cancelAnimationFrame(frame)
+      watcher.disconnect()
+      node.remove()
+      setSlot(null)
+      setFooter(null)
+    }
   },[pathname])
   function save(mask: number) {
     try { localStorage.setItem(key, JSON.stringify({ mask, until: Date.now()+lifetime })) } catch { /* Session only */ }
