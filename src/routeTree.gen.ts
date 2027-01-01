@@ -16,6 +16,7 @@ import { Route as RandomRouteImport } from './routes/random'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as LocaleRouteImport } from './routes/$locale'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
 import { Route as GamesGameIdRouteImport } from './routes/games/$gameId'
 import { Route as ApiShareImageRouteImport } from './routes/api/share-image'
 import { Route as LocaleTermsOfServiceRouteImport } from './routes/$locale.terms-of-service'
@@ -69,6 +70,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleIndexRoute = LocaleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleRoute,
 } as any)
 const GamesGameIdRoute = GamesGameIdRouteImport.update({
   id: '/games/$gameId',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/$locale/terms-of-service': typeof LocaleTermsOfServiceRoute
   '/api/share-image': typeof ApiShareImageRoute
   '/games/$gameId': typeof GamesGameIdRouteWithChildren
+  '/$locale/': typeof LocaleIndexRoute
   '/$locale/blog/$blogId': typeof LocaleBlogBlogIdRoute
   '/$locale/games/$gameId': typeof LocaleGamesGameIdRouteWithChildren
   '/$username/article/$statusid': typeof UsernameArticleStatusidRoute
@@ -192,7 +199,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$locale': typeof LocaleRouteWithChildren
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/random': typeof RandomRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -208,6 +214,7 @@ export interface FileRoutesByTo {
   '/$locale/terms-of-service': typeof LocaleTermsOfServiceRoute
   '/api/share-image': typeof ApiShareImageRoute
   '/games/$gameId': typeof GamesGameIdRouteWithChildren
+  '/$locale': typeof LocaleIndexRoute
   '/$locale/blog/$blogId': typeof LocaleBlogBlogIdRoute
   '/$locale/games/$gameId': typeof LocaleGamesGameIdRouteWithChildren
   '/$username/article/$statusid': typeof UsernameArticleStatusidRoute
@@ -236,6 +243,7 @@ export interface FileRoutesById {
   '/$locale/terms-of-service': typeof LocaleTermsOfServiceRoute
   '/api/share-image': typeof ApiShareImageRoute
   '/games/$gameId': typeof GamesGameIdRouteWithChildren
+  '/$locale/': typeof LocaleIndexRoute
   '/$locale/blog/$blogId': typeof LocaleBlogBlogIdRoute
   '/$locale/games/$gameId': typeof LocaleGamesGameIdRouteWithChildren
   '/$username/article/$statusid': typeof UsernameArticleStatusidRoute
@@ -265,6 +273,7 @@ export interface FileRouteTypes {
     | '/$locale/terms-of-service'
     | '/api/share-image'
     | '/games/$gameId'
+    | '/$locale/'
     | '/$locale/blog/$blogId'
     | '/$locale/games/$gameId'
     | '/$username/article/$statusid'
@@ -276,7 +285,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/$locale'
     | '/manifest.webmanifest'
     | '/random'
     | '/robots.txt'
@@ -292,6 +300,7 @@ export interface FileRouteTypes {
     | '/$locale/terms-of-service'
     | '/api/share-image'
     | '/games/$gameId'
+    | '/$locale'
     | '/$locale/blog/$blogId'
     | '/$locale/games/$gameId'
     | '/$username/article/$statusid'
@@ -319,6 +328,7 @@ export interface FileRouteTypes {
     | '/$locale/terms-of-service'
     | '/api/share-image'
     | '/games/$gameId'
+    | '/$locale/'
     | '/$locale/blog/$blogId'
     | '/$locale/games/$gameId'
     | '/$username/article/$statusid'
@@ -393,6 +403,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
+      parentRoute: typeof LocaleRoute
     }
     '/games/$gameId': {
       id: '/games/$gameId'
@@ -557,6 +574,7 @@ interface LocaleRouteChildren {
   LocalePrivacyPolicyRoute: typeof LocalePrivacyPolicyRoute
   LocaleRandomRoute: typeof LocaleRandomRoute
   LocaleTermsOfServiceRoute: typeof LocaleTermsOfServiceRoute
+  LocaleIndexRoute: typeof LocaleIndexRoute
   LocaleGamesGameIdRoute: typeof LocaleGamesGameIdRouteWithChildren
   LocaleDealsSteamSteamAppIdRoute: typeof LocaleDealsSteamSteamAppIdRoute
 }
@@ -570,6 +588,7 @@ const LocaleRouteChildren: LocaleRouteChildren = {
   LocalePrivacyPolicyRoute: LocalePrivacyPolicyRoute,
   LocaleRandomRoute: LocaleRandomRoute,
   LocaleTermsOfServiceRoute: LocaleTermsOfServiceRoute,
+  LocaleIndexRoute: LocaleIndexRoute,
   LocaleGamesGameIdRoute: LocaleGamesGameIdRouteWithChildren,
   LocaleDealsSteamSteamAppIdRoute: LocaleDealsSteamSteamAppIdRoute,
 }

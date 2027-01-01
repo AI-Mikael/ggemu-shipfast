@@ -11,6 +11,7 @@ const SITEMAP_CACHE_TTL_MS = 1000 * 60 * 60 * 24
 const locales = ['zh-CN', 'en', 'ja'] as const satisfies ReadonlyArray<Locale>
 
 let sitemapCache: {
+  origin: string
   expiresAt: number
   xml: string
 } | null = null
@@ -59,7 +60,7 @@ export const Route = createFileRoute('/sitemap.xml')({
 })
 
 async function getSitemapXml(origin: string) {
-  if (sitemapCache && sitemapCache.expiresAt > Date.now()) {
+  if (sitemapCache?.origin === origin && sitemapCache.expiresAt > Date.now()) {
     return sitemapCache.xml
   }
 
@@ -72,10 +73,11 @@ async function getSitemapXml(origin: string) {
       fetchSitemapGames(),
       fetchSitemapBlogPosts(),
     ])
-  } catch {
-    if (sitemapCache) {
+  } catch (error) {
+    if (sitemapCache?.origin === origin) {
       return sitemapCache.xml
     }
+    throw error
   }
 
   const dealsResult = await dealsPromise
@@ -87,9 +89,10 @@ async function getSitemapXml(origin: string) {
     dealsResult?.deals.map((deal) => deal.steamAppId) ?? [],
     dealsResult?.updatedAt,
   )
-  const xml = buildSitemapXml(entries)
+  const xml = buildSitemapXml(entries, origin)
 
   sitemapCache = {
+    origin,
     expiresAt: Date.now() + SITEMAP_CACHE_TTL_MS,
     xml,
   }
@@ -288,10 +291,19 @@ function toAbsoluteLocalizedUrl(origin: string, locale: Locale, path: string) {
   return path === '/' ? `${origin}/${locale}` : `${origin}/${locale}${path}`
 }
 
-function buildSitemapXml(entries: Array<SitemapEntry>) {
+function buildSitemapXml(entries: Array<SitemapEntry>, origin: string) {
+  const links = new Map<string, string>()
+  function alternates(entry: SitemapEntry) {
+    let value = links.get(entry.path)
+    if (value === undefined) {
+      value = formatSitemapAlternateLinks(entry, origin)
+      links.set(entry.path, value)
+    }
+    return value
+  }
   const urls = entries.map(
     (entry) => `  <url>
-    <loc>${escapeXml(entry.loc)}</loc>${formatSitemapAlternateLinks(entry)}${formatOptionalTag('lastmod', entry.lastmod)}${formatOptionalTag('changefreq', entry.changefreq)}${formatOptionalTag('priority', entry.priority)}
+    <loc>${escapeXml(entry.loc)}</loc>${alternates(entry)}${formatOptionalTag('lastmod', entry.lastmod)}${formatOptionalTag('changefreq', entry.changefreq)}${formatOptionalTag('priority', entry.priority)}
   </url>`,
   )
 
@@ -302,8 +314,7 @@ ${urls.join('\n')}
 `
 }
 
-function formatSitemapAlternateLinks(entry: SitemapEntry) {
-  const origin = new URL(entry.loc).origin
+function formatSitemapAlternateLinks(entry: SitemapEntry, origin: string) {
   const links = [
     ...locales.map((locale) => ({
       href: toAbsoluteLocalizedUrl(origin, locale, entry.path),

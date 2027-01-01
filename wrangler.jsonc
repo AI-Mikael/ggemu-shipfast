@@ -4,5 +4,6 @@
   "keep_vars": true,
   "compatibility_date": "2026-07-01",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry"
+  "main": "./src/worker.ts",
+  "version_metadata": { "binding": "ONEUP_VERSION" }
 }

@@ -18,7 +18,7 @@ export const Route = createFileRoute('/api/share-image')({
           return new Response('Image not found', { status: 404 })
         }
 
-        return new Response(await response.arrayBuffer(), {
+        return new Response(response.body, {
           headers: {
             'cache-control': 'public, max-age=86400',
             'content-type': contentType,
