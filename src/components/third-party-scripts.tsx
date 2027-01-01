@@ -129,7 +129,7 @@ function SiteAnalytics({ pathname }: { pathname: string }) {
     let target: HTMLElement | null = null
     function attach() {
       const header = document.querySelector('main header')
-      const next = document.querySelector('footer')
+      const next = document.querySelector<HTMLElement>('footer[data-hydrated]')
       if (!header || !next) return
       if (node.previousElementSibling !== header) header.after(node)
       if (next !== target) {
@@ -141,7 +141,12 @@ function SiteAnalytics({ pathname }: { pathname: string }) {
     const watcher = new MutationObserver(() => {
       if (!node.isConnected || !target?.isConnected) attach()
     })
-    watcher.observe(document.body,{childList:true,subtree:true})
+    watcher.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-hydrated'],
+    })
     const frame = requestAnimationFrame(attach)
     return () => {
       cancelAnimationFrame(frame)
