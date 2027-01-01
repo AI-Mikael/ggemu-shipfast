@@ -453,6 +453,7 @@ function formatBlogDate(value: string | undefined, locale: Locale) {
   }
 
   return new Intl.DateTimeFormat(locale, {
+    timeZone: 'UTC',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
