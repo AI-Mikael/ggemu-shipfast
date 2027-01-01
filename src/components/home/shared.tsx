@@ -372,11 +372,11 @@ function HomeBlogPostCard({
       params={{ blogId: id, locale: lang }}
       to="/$locale/blog/$blogId"
     >
-      <div className="aspect-[16/9] bg-base-300">
+      <div className="aspect-[5/2] bg-base-300">
         {blogPost.cover_image_url ? (
           <BlogCover
             alt={title}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-contain"
             loading="lazy"
             src={blogPost.cover_image_url}
           />
