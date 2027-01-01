@@ -1,3 +1,4 @@
+import { BlogCover } from '#/components/blog-cover'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
@@ -111,7 +112,7 @@ function BlogDetailPage() {
 
         {blogPost.cover_image_url ? (
           <div className="mt-8 overflow-hidden rounded-box border border-base-300 bg-base-200">
-            <img
+            <BlogCover
               alt={blogPost.title ?? 'Blog cover'}
               className="h-full w-full object-cover"
               src={blogPost.cover_image_url}

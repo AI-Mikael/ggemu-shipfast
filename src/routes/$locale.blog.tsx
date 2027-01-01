@@ -1,3 +1,4 @@
+import { BlogCover } from '#/components/blog-cover'
 import {
   Link,
   Outlet,
@@ -125,7 +126,7 @@ function BlogPostCard({
     >
       <div className="aspect-[16/9] bg-base-300">
         {blogPost.cover_image_url ? (
-          <img
+          <BlogCover
             alt={blogPost.title ?? 'Blog cover'}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
             loading="lazy"

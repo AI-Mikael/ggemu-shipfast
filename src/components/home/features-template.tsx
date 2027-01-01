@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { getI18n } from '#/lib/i18n'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   GameCardPreviewVideo,
@@ -119,115 +120,71 @@ function FeatureGamesSection({
   lang: Locale
   title: string
 }) {
-  if (games.length === 0) {
-    return null
+  const row = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState({ previous: false, next: false })
+  const t = getI18n(lang).home
+
+  useEffect(() => {
+    const el = row.current
+    if (!el) return
+    function sync() {
+      if (!el) return
+      const previous = el.scrollLeft > 1
+      const next = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+      setEdges(old => old.previous === previous && old.next === next ? old : { previous, next })
+    }
+    const observer = new ResizeObserver(sync)
+    observer.observe(el)
+    el.addEventListener('scroll', sync)
+    sync()
+    return () => {
+      observer.disconnect()
+      el.removeEventListener('scroll', sync)
+    }
+  }, [games.length, hasHeroCard, isSingleRow])
+
+  function page(direction: number) {
+    const el = row.current
+    if (!el) return
+    const gap = parseFloat(getComputedStyle(el).columnGap)
+    el.scrollBy({
+      left: direction * (el.clientWidth + gap),
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
   }
+
+  if (!games.length) return null
 
   return (
     <section className="min-w-0">
       <div className="mb-2 flex items-center gap-3">
-        <h2 className="text-xl font-semibold leading-none text-base-content">
-          {title}
-        </h2>
+        <h2 className="text-xl font-semibold leading-none text-base-content">{title}</h2>
+        {(edges.previous || edges.next) && (
+          <div className="ml-auto flex gap-1">
+            <button type="button" className="btn btn-xs btn-ghost" aria-label={title + ' · ' + t.previous} disabled={!edges.previous} onClick={() => page(-1)}>
+              <i aria-hidden="true" className="ri-arrow-left-s-line text-lg" />
+            </button>
+            <button type="button" className="btn btn-xs btn-ghost" aria-label={title + ' · ' + t.next} disabled={!edges.next} onClick={() => page(1)}>
+              <i aria-hidden="true" className="ri-arrow-right-s-line text-lg" />
+            </button>
+          </div>
+        )}
       </div>
-
-      {hasHeroCard ? (
-        <FeatureHeroGamesRow games={games} lang={lang} title={title} />
-      ) : (
-        <FeatureSmallGamesRow
-          games={games}
-          isSingleRow={isSingleRow}
-          lang={lang}
-          title={title}
-        />
-      )}
-    </section>
-  )
-}
-
-function FeatureHeroGamesRow({
-  games,
-  lang,
-  title,
-}: {
-  games: Array<PublicGame>
-  lang: Locale
-  title: string
-}) {
-  const [heroGame, ...smallGames] = games
-  const leadGames = smallGames.slice(0, 4)
-  const remainingGames = smallGames.slice(4)
-
-  if (!heroGame) {
-    return null
-  }
-
-  return (
-    <div className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <FeatureGameCard game={heroGame} isHeroCard={true} lang={lang} />
-      <div className="grid shrink-0 grid-cols-2 grid-rows-2 gap-3">
-        {leadGames.map((game, index) => (
-          <FeatureGameCard
-            game={game}
-            isHeroCard={false}
-            key={`${title}-lead-${game._id ?? game.url_slug ?? game.name ?? index}`}
-            lang={lang}
-          />
-        ))}
-      </div>
-      {remainingGames.length > 0 ? (
-        <div className="grid shrink-0 grid-flow-col grid-rows-2 gap-3">
-          {remainingGames.map((game, index) => (
-            <FeatureGameCard
-              game={game}
-              isHeroCard={false}
-              key={`${title}-rest-${game._id ?? game.url_slug ?? game.name ?? index}`}
-              lang={lang}
-            />
-          ))}
-        </div>
-      ) : null}
-    </div>
-  )
-}
-
-function FeatureSmallGamesRow({
-  games,
-  isSingleRow,
-  lang,
-  title,
-}: {
-  games: Array<PublicGame>
-  isSingleRow: boolean
-  lang: Locale
-  title: string
-}) {
-  if (isSingleRow) {
-    return (
-      <div className="flex flex-nowrap gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={row}
+        className={`grid grid-flow-col gap-3 overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [--cols:2] sm:[--cols:3] md:[--cols:4] lg:[--cols:5] ${hasHeroCard || !isSingleRow ? 'grid-rows-2' : 'grid-rows-1'}`}
+        style={{ gridAutoColumns: 'calc((100% + 0.75rem) / var(--cols) - 0.75rem)' }}
+      >
         {games.map((game, index) => (
           <FeatureGameCard
             game={game}
-            isHeroCard={false}
-            key={`${title}-${game._id ?? game.url_slug ?? game.name ?? index}`}
+            isHeroCard={hasHeroCard && index === 0}
+            key={game._id ?? game.url_slug ?? index}
             lang={lang}
           />
         ))}
       </div>
-    )
-  }
-
-  return (
-    <div className="grid grid-flow-col grid-rows-2 gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {games.map((game, index) => (
-        <FeatureGameCard
-          game={game}
-          isHeroCard={false}
-          key={`${title}-${game._id ?? game.url_slug ?? game.name ?? index}`}
-          lang={lang}
-        />
-      ))}
-    </div>
+    </section>
   )
 }
 
@@ -246,7 +203,7 @@ function FeatureGameCard({
 
   return (
     <Link
-      className={`group relative aspect-[4/3] shrink-0 overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm transition duration-200 hover:z-10 hover:border-primary/40 hover:shadow-lg ${isHeroCard ? 'w-[320px] sm:w-[520px]' : 'w-[154px] sm:w-[248px]'}`}
+      className={`group relative w-full min-w-0 snap-start overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm transition duration-200 hover:z-10 hover:border-primary/40 hover:shadow-lg ${isHeroCard ? 'col-span-2 row-span-2 min-h-0' : 'aspect-[4/3]'}`}
       {...gameCardPreviewHandlers}
       params={{ gameId, locale: lang }}
       search={{}}

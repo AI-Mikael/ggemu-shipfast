@@ -1,3 +1,4 @@
+import { BlogCover } from '#/components/blog-cover'
 import { Link, useRouterState } from '@tanstack/react-router'
 
 import {
@@ -373,7 +374,7 @@ function HomeBlogPostCard({
     >
       <div className="aspect-[16/9] bg-base-300">
         {blogPost.cover_image_url ? (
-          <img
+          <BlogCover
             alt={title}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
             loading="lazy"
