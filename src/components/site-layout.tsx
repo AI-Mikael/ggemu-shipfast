@@ -237,7 +237,13 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   const t = getI18n(locale).layout
 
   return (
-    <footer className="border-t border-base-300 bg-base-100">
+    <footer
+      className="border-t border-base-300 bg-base-100"
+      ref={(node) => {
+        // Portals may attach only after React has committed this layout.
+        if (node) node.dataset.hydrated = 'true'
+      }}
+    >
       <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-base-content/70 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-start">
           <section className="max-w-md">
